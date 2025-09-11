@@ -8,15 +8,20 @@ import {
   UserCircleIcon,
   SunIcon,
   ArrowRightOnRectangleIcon,
-  HomeIcon, // New import
-  Squares2X2Icon, // New import
-  ChartBarIcon // New import for Statistiques
+  HomeIcon,
+  Squares2X2Icon,
+  ChartBarIcon,
+  BellIcon
 } from '@heroicons/react/24/outline';
+import { useAuth } from '../context/AuthContext';
+import { useNotifications } from '../context/NotificationContext';
 
 export default function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const location = useLocation();
+  const { user } = useAuth();
+  const { unreadCount } = useNotifications();
 
   const isActive = (path) => {
     return location.pathname === path;
@@ -41,10 +46,36 @@ export default function Header() {
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <div className="flex items-center">
-            <div className="w-10 h-10 bg-red-500 rounded-lg flex items-center justify-center mr-3">
-              <span className="text-white font-bold text-xl">T</span>
+            <div className="relative mr-3">
+              {/* Logo container with gradient background */}
+              <div className="w-12 h-12 bg-gradient-to-br from-red-500 via-red-600 to-red-700 rounded-xl flex items-center justify-center shadow-lg transform hover:scale-105 transition-transform duration-200">
+                {/* Tech symbol - combining brackets and circuit pattern */}
+                <div className="relative">
+                  <svg className="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none">
+                    {/* Circuit-like pattern */}
+                    <path d="M4 8h4v2H6v4h2v2H4v-2h2v-4H4V8z" fill="currentColor" opacity="0.8"/>
+                    <path d="M20 8h-4v2h2v4h-2v2h4v-2h-2v-4h2V8z" fill="currentColor" opacity="0.8"/>
+                    {/* Central tech element */}
+                    <circle cx="12" cy="12" r="2" fill="currentColor"/>
+                    <path d="M12 6v2M12 16v2M6 12h2M16 12h2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+                  </svg>
+                  {/* Subtle glow effect */}
+                  <div className="absolute inset-0 bg-white opacity-20 rounded-full blur-sm"></div>
+                </div>
+              </div>
+              {/* Small accent dot */}
+              <div className="absolute -top-1 -right-1 w-3 h-3 bg-yellow-400 rounded-full border-2 border-white shadow-sm"></div>
             </div>
-            <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">TechOpportunités</h1>
+            
+            {/* Brand name with modern typography */}
+            <div className="flex flex-col">
+              <h1 className="text-2xl font-bold bg-gradient-to-r from-gray-900 via-red-600 to-gray-900 dark:from-gray-100 dark:via-red-400 dark:to-gray-100 bg-clip-text text-transparent leading-tight">
+                Tech<span className="text-red-500 dark:text-red-400">Opportunités</span>
+              </h1>
+              <div className="text-xs text-gray-500 dark:text-gray-400 font-medium tracking-wider uppercase">
+                Votre avenir tech
+              </div>
+            </div>
           </div>
 
           {/* Navigation desktop */}
@@ -97,12 +128,82 @@ export default function Header() {
 
           {/* Actions desktop */}
           <div className="hidden md:flex items-center space-x-4">
-            <Link to="/login" className="text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white px-3 py-2 text-sm font-medium transition-colors">
-              Se connecter
-            </Link>
-            <Link to="/register" className="bg-red-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-600 transition-colors">
-              S'inscrire
-            </Link>
+            {user ? (
+              <>
+                {/* Notifications */}
+                <Link 
+                  to="/notifications" 
+                  className="relative p-2 text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                >
+                  <BellIcon className="w-6 h-6" />
+                  {unreadCount > 0 && (
+                    <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center animate-pulse">
+                      {unreadCount > 99 ? '99+' : unreadCount}
+                    </span>
+                  )}
+                </Link>
+
+                {/* Profile Menu */}
+                <div className="relative">
+                  <button
+                    onClick={toggleProfileMenu}
+                    className="flex items-center space-x-2 text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                  >
+                    <UserCircleIcon className="w-6 h-6" />
+                    <span className="text-sm font-medium">{user.prenom}</span>
+                    <ChevronDownIcon className="w-4 h-4" />
+                  </button>
+
+                  {/* Dropdown Menu */}
+                  {isProfileMenuOpen && (
+                    <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-1 z-50">
+                      <Link 
+                        to="/menu/profile" 
+                        className="flex items-center px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                        onClick={closeMenus}
+                      >
+                        <UserCircleIcon className="w-4 h-4 mr-3" />
+                        Profil
+                      </Link>
+                      <Link 
+                        to="/menu/langue" 
+                        className="flex items-center px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                        onClick={closeMenus}
+                      >
+                        <GlobeAltIcon className="w-4 h-4 mr-3" />
+                        Langue
+                      </Link>
+                      <Link 
+                        to="/menu/theme" 
+                        className="flex items-center px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                        onClick={closeMenus}
+                      >
+                        <SunIcon className="w-4 h-4 mr-3" />
+                        Thème
+                      </Link>
+                      <hr className="my-1 border-gray-200 dark:border-gray-600" />
+                      <Link 
+                        to="/menu/logout" 
+                        className="flex items-center px-4 py-2 text-sm text-red-600 dark:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20"
+                        onClick={closeMenus}
+                      >
+                        <ArrowRightOnRectangleIcon className="w-4 h-4 mr-3" />
+                        Déconnexion
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              </>
+            ) : (
+              <>
+                <Link to="/login" className="text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white px-3 py-2 text-sm font-medium transition-colors">
+                  Se connecter
+                </Link>
+                <Link to="/register" className="bg-red-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-600 transition-colors">
+                  S'inscrire
+                </Link>
+              </>
+            )}
           </div>
 
           {/* Bouton menu mobile */}
@@ -178,6 +279,22 @@ export default function Header() {
             <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
               <div className="px-3 py-2 text-sm text-gray-500 dark:text-gray-400 mb-2">Options utilisateur</div>
               
+              {user && (
+                <Link 
+                  to="/notifications" 
+                  className="flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors"
+                  onClick={closeMenus}
+                >
+                  <BellIcon className="w-5 h-5 mr-3 text-gray-400 dark:text-gray-500" />
+                  <span className="flex-1">Notifications</span>
+                  {unreadCount > 0 && (
+                    <span className="bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
+                      {unreadCount > 99 ? '99+' : unreadCount}
+                    </span>
+                  )}
+                </Link>
+              )}
+              
               <Link 
                 to="/menu/profile" 
                 className="flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors"
@@ -186,18 +303,27 @@ export default function Header() {
                 <UserCircleIcon className="w-5 h-5 mr-3 text-gray-400 dark:text-gray-500" />
                 Profil
               </Link>
-              
-              <Link to="/menu/langue" className="w-full flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors" onClick={closeMenus}>
+              <Link 
+                to="/menu/langue" 
+                className="flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors"
+                onClick={closeMenus}
+              >
                 <GlobeAltIcon className="w-5 h-5 mr-3 text-gray-400 dark:text-gray-500" />
                 Langue
               </Link>
-              
-              <Link to="/menu/theme" className="w-full flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors" onClick={closeMenus}>
+              <Link 
+                to="/menu/theme" 
+                className="flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors"
+                onClick={closeMenus}
+              >
                 <SunIcon className="w-5 h-5 mr-3 text-gray-400 dark:text-gray-500" />
                 Thème
               </Link>
-              
-              <Link to="/menu/logout" className="w-full flex items-center px-3 py-2 text-red-600 dark:text-red-500 hover:text-red-700 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors" onClick={closeMenus}>
+              <Link 
+                to="/menu/logout" 
+                className="flex items-center px-3 py-2 text-red-600 dark:text-red-500 hover:text-red-700 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+                onClick={closeMenus}
+              >
                 <ArrowRightOnRectangleIcon className="w-5 h-5 mr-3" />
                 Déconnexion
               </Link>
@@ -205,20 +331,24 @@ export default function Header() {
 
             {/* Actions mobile */}
             <div className="border-t border-gray-200 dark:border-gray-700 pt-4 mt-4">
-              <Link 
-                to="/login" 
-                className="block w-full text-center px-3 py-2 text-gray-700 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors mb-2"
-                onClick={closeMenus}
-              >
-                Se connecter
-              </Link>
-              <Link 
-                to="/register" 
-                className="block w-full text-center bg-red-500 text-white px-3 py-2 rounded-lg text-base font-medium hover:bg-red-600 transition-colors"
-                onClick={closeMenus}
-              >
-                S'inscrire
-              </Link>
+              {!user ? (
+                <>
+                  <Link 
+                    to="/login" 
+                    className="block w-full text-center px-3 py-2 text-gray-700 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors mb-2"
+                    onClick={closeMenus}
+                  >
+                    Se connecter
+                  </Link>
+                  <Link 
+                    to="/register" 
+                    className="block w-full text-center bg-red-500 text-white px-3 py-2 rounded-lg text-base font-medium hover:bg-red-600 transition-colors"
+                    onClick={closeMenus}
+                  >
+                    S'inscrire
+                  </Link>
+                </>
+              ) : null}
             </div>
           </div>
         )}

@@ -15,6 +15,7 @@ import {
 } from 'chart.js';
 import { Bar, Doughnut, Line } from 'react-chartjs-2';
 import { ChartBarIcon, CpuChipIcon, GlobeAltIcon, CalendarDaysIcon, ClipboardDocumentListIcon, ComputerDesktopIcon, ArrowPathIcon, ExclamationTriangleIcon, BriefcaseIcon, TagIcon, CodeBracketIcon, MapPinIcon } from '@heroicons/react/24/outline';
+import { ClipboardListIcon, PresentationChartBarIcon, DatabaseIcon, ClockIcon, RefreshIcon } from '../components/Icons';
 
 // Enregistrer les composants Chart.js
 ChartJS.register(
@@ -341,8 +342,8 @@ export default function Statistique() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Tableau des types */}
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
-              📋 Détail par type
+            <h3 className="flex items-center text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
+              <ClipboardListIcon className="h-5 w-5 mr-2 text-red-500" /> Détail par type
             </h3>
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
@@ -391,8 +392,8 @@ export default function Statistique() {
 
           {/* Tableau des technologies */}
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
-              💻 Détail par technologie
+            <h3 className="flex items-center text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
+              <ComputerDesktopIcon className="h-5 w-5 mr-2 text-red-500" /> Détail par technologie
             </h3>
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
@@ -443,15 +444,19 @@ export default function Statistique() {
         {/* Footer avec informations */}
         <div className="mt-8 bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
           <div className="text-center">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">
-              📊 Données en temps réel
+            <h3 className="flex items-center justify-center text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">
+              <PresentationChartBarIcon className="h-5 w-5 mr-2 text-red-500" /> Données en temps réel
             </h3>
             <p className="text-gray-600 dark:text-gray-300 mb-4">
               Ces statistiques sont mises à jour automatiquement avec les nouvelles offres publiées.
             </p>
             <div className="flex justify-center space-x-4 text-sm text-gray-500 dark:text-gray-400">
-              <span>🔄 Dernière mise à jour: {new Date().toLocaleString('fr-FR')}</span>
-              <span>📈 Total: {stats?.total || 0} offres</span>
+              <span className="flex items-center">
+                <RefreshIcon className="h-4 w-4 mr-1" /> Dernière mise à jour: {new Date().toLocaleString('fr-FR')}
+              </span>
+              <span className="flex items-center">
+                <DatabaseIcon className="h-4 w-4 mr-1" /> Total: {stats?.total || 0} offres
+              </span>
             </div>
           </div>
         </div>

@@ -72,7 +72,7 @@ export default function Inscription() {
         },
       });
 
-      setMessage("Inscription réussie ✅");
+      setMessage("Inscription réussie");
       // Reset form
       setFormData({
         nom: "",
@@ -97,7 +97,7 @@ export default function Inscription() {
       setCvFile(null);
       setShowAdvanced(false);
     } catch (err) {
-      setMessage(err.response?.data?.message || "Erreur lors de l'inscription ❌");
+      setMessage(err.response?.data?.message || "Erreur lors de l'inscription");
     } finally {
       setIsLoading(false);
     }
@@ -123,12 +123,23 @@ export default function Inscription() {
 
           <div className="bg-white dark:bg-gray-800 py-8 px-6 shadow-xl rounded-xl border border-gray-200 dark:border-gray-700">
             {message && (
-              <div className={`mb-6 p-4 rounded-lg text-center ${
+              <div className={`mb-6 p-4 rounded-lg ${
                 message.includes("Erreur") 
                   ? "bg-red-100 text-red-700 border border-red-200 dark:bg-red-900/20 dark:text-red-300 dark:border-red-800" 
                   : "bg-green-100 text-green-700 border border-green-200 dark:bg-green-900/20 dark:text-green-300 dark:border-green-800"
               }`}>
-                {message}
+                <div className="flex items-center justify-center">
+                  {message.includes("Erreur") ? (
+                    <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  ) : (
+                    <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  )}
+                  <span>{message}</span>
+                </div>
               </div>
             )}
 
@@ -275,9 +286,14 @@ export default function Inscription() {
                       className="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-red-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
                       placeholder="Décrivez-vous brièvement..."
                     />
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                      ℹ️ Ces informations seront visibles par les recruteurs lors de vos candidatures.
-                    </p>
+                    <div className="flex items-start mt-2">
+                      <svg className="w-4 h-4 text-blue-500 dark:text-blue-400 mr-2 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">
+                        Ces informations seront visibles par les recruteurs lors de vos candidatures.
+                      </p>
+                    </div>
                   </div>
 
                   {/* Advanced fields toggle */}

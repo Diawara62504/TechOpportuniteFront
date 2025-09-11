@@ -2,12 +2,16 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axiosInstance from '../api/axiosConfig';
 import { useAuth } from '../context/AuthContext';
+import { useNotifications } from '../context/NotificationContext';
+import { useToast } from '../context/ToastContext';
 import Chat from '../components/Chat';
 
 export default function OfferDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user, isAuthenticated } = useAuth();
+  const { notifications, setNotifications } = useNotifications();
+  const { toast } = useToast();
   const [offer, setOffer] = useState(null);
   const [loading, setLoading] = useState(true);
   const [applying, setApplying] = useState(false);
@@ -49,13 +53,21 @@ export default function OfferDetails() {
       setHasApplied(true);
       // Recharger les détails pour mettre à jour le nombre de candidatures
       fetchOfferDetails();
-      alert('Candidature envoyée avec succès !');
+      
+      // Afficher un toast de succès au lieu d'une alerte
+      toast.success('Candidature envoyée avec succès ! Le recruteur a été notifié.');
+      
+      // Incrémenter le compteur de notifications du recruteur (côté client pour feedback immédiat)
+      // Le vrai compteur sera mis à jour côté serveur
+      if (offer.source && user && offer.source._id === user.id) {
+        setNotifications(notifications + 1);
+      }
     } catch (error) {
       console.error('Erreur lors de la candidature:', error);
       if (error.response?.data?.message) {
-        alert(error.response.data.message);
+        toast.error(error.response.data.message);
       } else {
-        alert('Erreur lors de l\'envoi de la candidature');
+        toast.error('Erreur lors de l\'envoi de la candidature. Veuillez réessayer.');
       }
     } finally {
       setApplying(false);

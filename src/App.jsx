@@ -2,7 +2,10 @@ import React from 'react';
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
+import { NotificationProvider } from './context/NotificationContext';
+import { ToastProvider } from './context/ToastContext';
 import ProtectedRoute from './components/ProtectedRoute';
+import ToastContainer from './components/ToastContainer';
 import Accueil from "./pages/Accueil";
 import Categorie from "./pages/Categorie";
 import OfferDetails from "./pages/OfferDetails";
@@ -53,6 +56,7 @@ function AppContent() {
         </Routes>
       </main>
       {shouldShowFooter && <Footer />}
+      <ToastContainer />
     </div>
   );
 }
@@ -61,9 +65,13 @@ export default function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <BrowserRouter>
-          <AppContent />
-        </BrowserRouter>
+        <NotificationProvider>
+          <ToastProvider>
+            <BrowserRouter>
+              <AppContent />
+            </BrowserRouter>
+          </ToastProvider>
+        </NotificationProvider>
       </AuthProvider>
     </ThemeProvider>
   );
